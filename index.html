@@ -2,286 +2,529 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GoldSchool Test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GoldSchool — Test</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--blue:#003366;--gold:#C9A84C;--green:#1B5E20;--red:#C62828;--gray:#f4f6f9;--border:#dde3ed;--text:#1a1a2e;--muted:#7a8899;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,.08)}
+:root{
+  --blue:#003366;--blue2:#1565C0;--gold:#C9A84C;
+  --green:#1B5E20;--red:#C62828;--bg:#f4f6f9;
+  --card:#fff;--border:#dde3ed;--text:#1a1a2e;
+  --muted:#7a8899;--r:12px
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--gray);color:var(--text);min-height:100vh;padding-bottom:80px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:72px}
 
 /* HEADER */
-#header{background:var(--blue);color:#fff;padding:12px 16px 10px;position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,51,102,.3)}
-#header-info{flex:1;min-width:0}
-#header-title{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#header-sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
-#timer-wrap{background:rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;text-align:center;min-width:72px}
-#timer{font-size:20px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
-#timer.warning{color:#FFD54F}
-#timer.danger{color:#FF5252;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.5}}
-#progress-bar{height:4px;background:rgba(255,255,255,.2)}
-#progress-fill{height:100%;background:var(--gold);transition:width .4s}
+#hdr{background:var(--blue);color:#fff;padding:10px 14px 8px;
+  position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px;
+  box-shadow:0 2px 8px rgba(0,30,80,.25)}
+#hdr-info{flex:1;min-width:0}
+#hdr-title{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hdr-sub{font-size:11px;color:rgba(255,255,255,.7);margin-top:2px}
+#tmr-box{background:rgba(255,255,255,.14);border-radius:8px;padding:5px 10px;text-align:center;min-width:66px}
+#tmr{font-size:19px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+#tmr.w{color:#FFD54F}#tmr.d{color:#FF5252;animation:p 1s infinite}
+@keyframes p{50%{opacity:.4}}
 
-/* BLOCK TITLE */
-.block-title{text-align:center;font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;padding:14px 16px 6px}
+/* PROGRESS */
+#prog-bar{height:3px;background:rgba(0,30,80,.12)}
+#prog-fill{height:100%;background:var(--gold);transition:width .35s;width:0}
 
-/* QUESTION CARD */
-.q-card{background:#fff;border-radius:var(--radius);margin:8px 12px;box-shadow:var(--shadow);overflow:hidden;border:2px solid transparent;transition:border-color .2s}
-.q-card.unanswered{border-color:var(--red)}
-.q-num{background:var(--blue);color:#fff;font-size:12px;font-weight:700;padding:6px 14px}
-.q-text{padding:12px 14px 10px;font-size:14.5px;line-height:1.55;font-weight:500}
-.q-img{display:block;max-width:calc(100% - 28px);max-height:220px;object-fit:contain;margin:4px auto 10px;border-radius:6px}
+/* QUESTIONS */
+.btitle{text-align:center;font-size:12px;font-weight:700;color:var(--blue);
+  text-transform:uppercase;letter-spacing:.8px;padding:12px 14px 4px}
+.qcard{background:var(--card);border-radius:var(--r);margin:8px 10px;
+  box-shadow:0 1px 6px rgba(0,0,0,.07);overflow:hidden;
+  border:2px solid transparent;transition:border-color .2s}
+.qcard.bad{border-color:var(--red)}
+.qnum{background:var(--blue);color:#fff;font-size:11px;font-weight:700;padding:5px 12px}
+.qtxt{padding:11px 13px 8px;font-size:14px;line-height:1.55;font-weight:500}
+.qimg,.vimg{display:block;max-width:calc(100% - 26px);max-height:200px;
+  object-fit:contain;margin:4px auto 8px;border-radius:6px}
+.vimg{max-width:90%;max-height:130px;margin:5px 0 0}
+.vopts{padding:2px 8px 10px;display:flex;flex-direction:column;gap:6px}
+.vrow{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;
+  border:2px solid var(--border);border-radius:9px;cursor:pointer;
+  transition:all .16s;background:var(--card)}
+.vrow:active{transform:scale(.98)}
+.vrow.sel{border-color:var(--blue2);background:#e8eef8}
+.vlbl{min-width:25px;height:25px;border-radius:50%;background:var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:var(--muted);flex-shrink:0;transition:all .16s}
+.vrow.sel .vlbl{background:var(--blue2);color:#fff}
+.vtxt{font-size:13px;line-height:1.4;padding-top:4px;flex:1;word-break:break-word}
 
-/* VARIANTS */
-.variants{padding:2px 10px 12px;display:flex;flex-direction:column;gap:7px}
-.variant{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:2px solid var(--border);border-radius:9px;cursor:pointer;transition:all .18s;background:#fff}
-.variant:active{transform:scale(.98)}
-.variant.selected{border-color:var(--blue);background:#e8eef8}
-.v-letter{min-width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted);flex-shrink:0;transition:all .18s}
-.variant.selected .v-letter{background:var(--blue);color:#fff}
-.v-text{font-size:13.5px;line-height:1.45;padding-top:3px;flex:1}
-.v-img{display:block;max-width:100%;max-height:120px;object-fit:contain;border-radius:6px;margin-top:6px}
-
-/* SUBMIT BAR */
-#submit-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;z-index:200}
-#answered-count{font-size:12px;color:var(--muted);flex:1}
-#answered-count span{color:var(--blue);font-weight:700}
-#submit-btn{background:var(--blue);color:#fff;font-size:14px;font-weight:700;border:none;border-radius:10px;padding:11px 24px;cursor:pointer;transition:opacity .2s}
-#submit-btn:active{opacity:.8}
-#submit-btn:disabled{background:var(--muted);cursor:not-allowed}
+/* BOTTOM BAR */
+#bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);
+  border-top:1px solid var(--border);padding:9px 14px;
+  display:flex;align-items:center;gap:10px;z-index:200}
+#ans-lbl{font-size:11px;color:var(--muted);flex:1}
+#ans-lbl b{color:var(--blue2)}
+#sbtn{background:var(--blue2);color:#fff;font-size:13px;font-weight:700;
+  border:none;border-radius:9px;padding:10px 22px;cursor:pointer;transition:opacity .2s}
+#sbtn:active{opacity:.8}#sbtn:disabled{background:var(--muted);cursor:not-allowed}
 
 /* OVERLAY */
-#overlay{position:fixed;inset:0;background:var(--gray);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:16px}
-#overlay .spinner{width:40px;height:40px;border:4px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#overlay .msg{font-size:15px;color:var(--muted);text-align:center;padding:0 24px}
+#ov{position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;z-index:999;gap:14px;text-align:center;padding:24px}
+.spin{width:38px;height:38px;border:4px solid var(--border);
+  border-top-color:var(--blue2);border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#ov-msg{font-size:14px;color:var(--muted)}
 
 /* MODAL */
-#modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center}
-#modal-bg.show{display:flex}
-#modal{background:#fff;border-radius:16px;padding:24px 20px 20px;max-width:320px;width:90%;text-align:center}
-#modal h3{font-size:17px;margin-bottom:10px;color:var(--blue)}
-#modal p{font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.5}
-.modal-btns{display:flex;gap:10px}
-.modal-btns button{flex:1;padding:11px;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer}
-#modal-cancel{background:var(--gray);color:var(--text)}
-#modal-ok{background:var(--blue);color:#fff}
+#mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:500;align-items:center;justify-content:center}
+#mbg.on{display:flex}
+#modal{background:var(--card);border-radius:16px;padding:22px 18px 18px;
+  max-width:310px;width:90%;text-align:center}
+#modal h3{font-size:16px;margin-bottom:9px;color:var(--blue)}
+#modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px}
+.mbts{display:flex;gap:9px}
+.mbts button{flex:1;padding:10px;border:none;border-radius:8px;
+  font-size:13px;font-weight:700;cursor:pointer}
+#mc{background:var(--bg);color:var(--text)}
+#mk{background:var(--blue2);color:#fff}
+
+/* RESULT */
+#res{display:none;position:fixed;inset:0;background:var(--bg);
+  z-index:990;overflow-y:auto;padding-bottom:28px}
+.rhero{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);
+  color:#fff;padding:28px 18px 24px;text-align:center}
+.rpct{font-size:52px;font-weight:900;color:var(--gold);line-height:1}
+.rsco{font-size:17px;font-weight:700;margin-top:6px}
+.rcom{font-size:13px;opacity:.8;margin-top:4px}
+.rblks{padding:14px}
+.rb{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:9px;
+  box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.rbn{font-weight:700;font-size:12px;color:var(--blue);margin-bottom:6px}
+.rbw{height:7px;background:#eee;border-radius:4px;overflow:hidden;margin-bottom:5px}
+.rbb{height:100%;border-radius:4px;transition:width .5s}
+.rbi{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+#rcl{display:block;margin:12px auto 0;width:calc(100% - 28px);
+  padding:13px;background:var(--blue);color:#fff;border:none;
+  border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
 
-<div id="overlay">
-  <div class="spinner"></div>
-  <div class="msg">Test yuklanmoqda…</div>
+<div id="ov">
+  <div class="spin"></div>
+  <div id="ov-msg">Test yuklanmoqda…</div>
 </div>
 
-<div id="modal-bg">
+<div id="mbg">
   <div id="modal">
     <h3>✅ Testni yakunlash</h3>
-    <p id="modal-msg"></p>
-    <div class="modal-btns">
-      <button id="modal-cancel">Qaytish</button>
-      <button id="modal-ok">Ha, topshirish</button>
+    <p id="mp"></p>
+    <div class="mbts">
+      <button id="mc">Qaytish</button>
+      <button id="mk">Topshirish</button>
     </div>
   </div>
 </div>
 
-<div id="header" style="display:none">
-  <div id="header-info">
-    <div id="header-title">Test</div>
-    <div id="header-sub">0 / 0 savol</div>
+<div id="res">
+  <div class="rhero">
+    <div id="rem" style="font-size:48px;margin-bottom:6px">🏆</div>
+    <div class="rpct" id="rpct">0%</div>
+    <div class="rsco" id="rsco">0/0</div>
+    <div class="rcom" id="rcom"></div>
   </div>
-  <div id="timer-wrap">
-    <div id="timer">--:--</div>
-    <div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:1px">qoldi</div>
+  <div class="rblks" id="rblks"></div>
+  <button id="rcl">✅ Yakunlash</button>
+</div>
+
+<div id="hdr" style="display:none">
+  <div id="hdr-info">
+    <div id="hdr-title">Test</div>
+    <div id="hdr-sub">0 / 0 savol</div>
+  </div>
+  <div id="tmr-box">
+    <div id="tmr">--:--</div>
+    <div style="font-size:9px;color:rgba(255,255,255,.55);margin-top:1px">qoldi</div>
   </div>
 </div>
-<div id="progress-bar" style="display:none"><div id="progress-fill" style="width:0%"></div></div>
-
+<div id="prog-bar" style="display:none"><div id="prog-fill"></div></div>
 <div id="questions"></div>
-
-<div id="submit-bar" style="display:none">
-  <div id="answered-count">Javob berildi: <span id="ans-count">0</span> / <span id="total-count">0</span></div>
-  <button id="submit-btn">Topshirish</button>
+<div id="bar" style="display:none">
+  <div id="ans-lbl">Javob: <b id="ac">0</b> / <b id="tc">0</b></div>
+  <button id="sbtn">Topshirish</button>
 </div>
 
 <script>
 const tg = window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-const params  = new URLSearchParams(location.search);
-const CODE    = params.get("code")||"";
-const TIME_M  = parseInt(params.get("time")||"60",10);
-const DATA_B  = params.get("data")||"";
-const LETTERS = ["A","B","C","D"];
+const P      = new URLSearchParams(location.search);
+const CODE   = P.get("code")||"";
+const TIME_M = parseInt(P.get("time")||"60",10);
+const DATA_B = P.get("data")||"";
+const API    = (P.get("api")||"").replace(/\/$/,"");
+const LTRS   = ["A","B","C","D"];
 
-let blocks=[],userAnswers=[],flatQ=[],timer=null,secLeft=TIME_M*60,submitted=false;
+let blocks=[], ans=[], flatQ=[], secLeft=TIME_M*60, tmrId=null, done=false;
 
-function b64u(str){
-  const b64=str.replace(/-/g,"+").replace(/_/g,"/");
-  const bin=atob(b64);const a=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;
-}
-
+// ── pako loader ──────────────────────────────────────────────────────
 function loadPako(){
   return new Promise((res,rej)=>{
     if(window.pako)return res();
     const s=document.createElement("script");
     s.src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js";
-    s.onload=res;s.onerror=rej;document.head.appendChild(s);
+    s.onload=res;s.onerror=rej;
+    document.head.appendChild(s);
   });
 }
-
-async function decode(b64){
+function b2a(s){
+  const b=s.replace(/-/g,"+").replace(/_/g,"/");
+  const r=atob(b);const a=new Uint8Array(r.length);
+  for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;
+}
+async function decompress(b64){
   await loadPako();
-  const bytes=pako.inflate(b64u(b64));
-  return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  return JSON.parse(new TextDecoder().decode(pako.inflate(b2a(b64))));
 }
 
+// ── Boshlash ─────────────────────────────────────────────────────────
 (async()=>{
   try{
-    if(!DATA_B)throw new Error("Test ma'lumotlari topilmadi.\nQayta urinib ko'ring.");
-    blocks=await decode(DATA_B);
-    for(let bi=0;bi<blocks.length;bi++){
-      for(let qi=0;qi<(blocks[bi].questions||[]).length;qi++){
-        flatQ.push({bi,qi,b:blocks[bi],q:blocks[bi].questions[qi]});
-        userAnswers.push(null);
-      }
+    if(!CODE)throw new Error("Test kodi topilmadi.\nBotdan testni boshlang.");
+
+    // 1. URL dagi ma'lumotlardan tezda yuklash (rasmsiz)
+    if(DATA_B){
+      setOv("Savollar tayyorlanmoqda…");
+      blocks = await decompress(DATA_B);
+      buildFlat();
+      render();
+      startUi();
+      hideOv();
+    } else {
+      setOv("Server dan yuklanmoqda…");
     }
-    if(!flatQ.length)throw new Error("Bu testda savollar topilmadi.");
-    renderAll();startTimer();showUI();
-    document.getElementById("overlay").style.display="none";
-  }catch(e){showErr(e.message||String(e));}
+
+    // 2. API server dan rasmli versiyani yuklash (agar mavjud bo'lsa)
+    if(API){
+      try{
+        setOv("Rasmlar yuklanmoqda…");
+        const r = await fetch(`${API}/test/${CODE}`,{
+          headers:{"Accept":"application/json"},signal:AbortSignal.timeout(10000)
+        });
+        if(r.ok){
+          const d = await r.json();
+          if(d.ok && d.blocks){
+            blocks = d.blocks;
+            buildFlat();
+            // Render qilingan savollarga rasmlarni qo'shish
+            mergeImages();
+          }
+        }
+      }catch(e){
+        console.warn("API yuklash:",e);
+      }finally{
+        hideOv();
+      }
+    } else {
+      hideOv();
+    }
+
+    if(!flatQ.length)throw new Error("Testda savollar topilmadi.");
+    startTimer();
+    updCount();updProg();
+
+  }catch(e){
+    showErr(e.message||String(e));
+  }
 })();
 
-function renderAll(){
-  const c=document.getElementById("questions");c.innerHTML="";
+function buildFlat(){
+  flatQ=[];
+  for(let bi=0;bi<blocks.length;bi++){
+    for(const q of (blocks[bi].questions||[])){
+      flatQ.push({bi,q});
+    }
+  }
+  // ans massivini kerakli uzunlikka kengaytirish
+  while(ans.length < flatQ.length) ans.push(null);
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function render(){
+  const C=document.getElementById("questions");C.innerHTML="";
   let lastBi=-1,gi=0;
   for(const {bi,q} of flatQ){
     if(bi!==lastBi){
-      const d=document.createElement("div");d.className="block-title";
-      d.textContent=blocks[bi].name||`Blok ${bi+1}`;c.appendChild(d);lastBi=bi;
+      const d=document.createElement("div");d.className="btitle";
+      d.textContent=blocks[bi].name||`Blok ${bi+1}`;C.appendChild(d);lastBi=bi;
     }
-    const card=document.createElement("div");card.className="q-card";card.id=`q-${gi}`;
-    const num=document.createElement("div");num.className="q-num";
-    num.textContent=`${gi+1}-savol`;card.appendChild(num);
-    const txt=document.createElement("div");txt.className="q-text";
-    txt.textContent=q.savol||"";card.appendChild(txt);
+    const card=document.createElement("div");
+    card.className="qcard";card.id=`q${gi}`;
+    card.innerHTML=`<div class="qnum">${gi+1}-savol</div>
+      <div class="qtxt">${esc(q.savol||"")}</div>`;
+
+    // Savol rasmi
     if(q.savol_rasm){
-      const img=document.createElement("img");img.className="q-img";
-      img.src="data:image/png;base64,"+q.savol_rasm;img.alt="rasm";card.appendChild(img);
+      const img=document.createElement("img");
+      img.className="qimg";img.src="data:image/png;base64,"+q.savol_rasm;
+      img.onerror=()=>img.remove();
+      card.appendChild(img);
     }
-    const vw=document.createElement("div");vw.className="variants";
-    (q.variants||["","","",""]).forEach((vt,i)=>{
-      const L=LETTERS[i],row=document.createElement("div");
-      row.className="variant";row.dataset.idx=gi;row.dataset.letter=L;
-      const lbl=document.createElement("div");lbl.className="v-letter";lbl.textContent=L;
+
+    // Variantlar
+    const vw=document.createElement("div");vw.className="vopts";
+    const vs=q.variants||["","","",""];
+    while(vs.length<4)vs.push("");
+    vs.slice(0,4).forEach((vt,i)=>{
+      const L=LTRS[i];
+      const row=document.createElement("div");
+      row.className="vrow"+(ans[gi]===L?" sel":"");
+      row.dataset.gi=gi;row.dataset.l=L;
       const col=document.createElement("div");col.style.flex="1";
-      if(vt){const vd=document.createElement("div");vd.className="v-text";vd.textContent=vt;col.appendChild(vd);}
+      if(vt){const d=document.createElement("div");d.className="vtxt";d.textContent=vt;col.appendChild(d);}
       const vr=(q.variant_rasmlar||{})[L];
-      if(vr){const vi=document.createElement("img");vi.className="v-img";
-             vi.src="data:image/png;base64,"+vr;vi.alt=`variant ${L}`;col.appendChild(vi);}
-      row.appendChild(lbl);row.appendChild(col);
-      const capturedGi=gi;
-      row.addEventListener("click",()=>select(capturedGi,L));
+      if(vr){
+        const vi=document.createElement("img");vi.className="vimg";
+        vi.src="data:image/png;base64,"+vr;vi.onerror=()=>vi.remove();
+        col.appendChild(vi);
+      }
+      row.innerHTML=`<div class="vlbl">${L}</div>`;row.appendChild(col);
+      row.addEventListener("click",()=>pick(parseInt(row.dataset.gi),row.dataset.l));
       vw.appendChild(row);
     });
-    card.appendChild(vw);c.appendChild(card);gi++;
+    card.appendChild(vw);C.appendChild(card);gi++;
   }
+}
+
+// Rasmlarni mavjud DOM ga qo'shish (API dan kelinganda)
+function mergeImages(){
+  let gi=0;
+  for(const {q} of flatQ){
+    const card=document.getElementById(`q${gi}`);
+    if(!card){gi++;continue;}
+
+    // Savol rasmi
+    if(q.savol_rasm && !card.querySelector(".qimg")){
+      const img=document.createElement("img");img.className="qimg";
+      img.src="data:image/png;base64,"+q.savol_rasm;img.onerror=()=>img.remove();
+      // qtxt dan keyin qo'shamiz
+      const qtxt=card.querySelector(".qtxt");
+      if(qtxt)qtxt.insertAdjacentElement("afterend",img);
+    }
+
+    // Variant rasmlari
+    const vr=q.variant_rasmlar||{};
+    card.querySelectorAll(".vrow").forEach(row=>{
+      const L=row.dataset.l;
+      if(vr[L] && !row.querySelector(".vimg")){
+        const vi=document.createElement("img");vi.className="vimg";
+        vi.src="data:image/png;base64,"+vr[L];vi.onerror=()=>vi.remove();
+        const col=row.lastElementChild;if(col)col.appendChild(vi);
+      }
+    });
+    gi++;
+  }
+}
+
+function pick(gi,L){
+  if(done)return;
+  ans[gi]=L;
+  const card=document.getElementById(`q${gi}`);if(!card)return;
+  card.classList.remove("bad");
+  card.querySelectorAll(".vrow").forEach(r=>r.classList.toggle("sel",r.dataset.l===L));
   updCount();updProg();
 }
 
-function select(gi,L){
-  if(submitted)return;
-  userAnswers[gi]=L;
-  const card=document.getElementById(`q-${gi}`);
-  if(!card)return;
-  card.classList.remove("unanswered");
-  card.querySelectorAll(".variant").forEach(r=>{
-    r.classList.toggle("selected",r.dataset.letter===L);
-  });
-  updCount();updProg();
-}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function answered(){return ans.filter(a=>a!==null).length;}
 
-function answered(){return userAnswers.filter(a=>a!==null).length;}
 function updCount(){
-  document.getElementById("ans-count").textContent=answered();
-  document.getElementById("total-count").textContent=flatQ.length;
-  document.getElementById("header-sub").textContent=`${answered()} / ${flatQ.length} savol javoblandi`;
+  const a=answered(),t=flatQ.length;
+  document.getElementById("ac").textContent=a;
+  document.getElementById("tc").textContent=t;
+  document.getElementById("hdr-sub").textContent=`${a} / ${t} savol javoblandi`;
 }
 function updProg(){
-  document.getElementById("progress-fill").style.width=(flatQ.length?answered()/flatQ.length*100:0)+"%";
+  const p=flatQ.length?answered()/flatQ.length*100:0;
+  document.getElementById("prog-fill").style.width=p+"%";
 }
 
+// ── Timer ─────────────────────────────────────────────────────────────
 function startTimer(){
-  renderTimer();
-  timer=setInterval(()=>{secLeft--;renderTimer();if(secLeft<=0){clearInterval(timer);autoSubmit();}},1000);
+  renderTmr();
+  tmrId=setInterval(()=>{
+    secLeft--;renderTmr();
+    if(secLeft<=0){clearInterval(tmrId);autoSub();}
+  },1000);
 }
-function renderTimer(){
+function renderTmr(){
   const m=Math.floor(Math.max(0,secLeft)/60).toString().padStart(2,"0");
   const s=(Math.max(0,secLeft)%60).toString().padStart(2,"0");
-  const el=document.getElementById("timer");el.textContent=`${m}:${s}`;
-  el.className=secLeft<=60?"danger":secLeft<=300?"warning":"";
+  const el=document.getElementById("tmr");el.textContent=`${m}:${s}`;
+  el.className=secLeft<=60?"d":secLeft<=300?"w":"";
 }
-function autoSubmit(){
-  if(submitted)return;
-  if(tg)tg.showAlert("⏰ Vaqt tugadi! Avtomatik topshirilmoqda…",()=>doSubmit());
-  else doSubmit();
+function autoSub(){
+  if(done)return;
+  if(tg)tg.showAlert("⏰ Vaqt tugadi! Natijalar saqlanmoqda…",()=>submit());
+  else submit();
 }
 
-document.getElementById("submit-btn").addEventListener("click",()=>{
-  if(submitted)return;
+// ── Submit ─────────────────────────────────────────────────────────────
+document.getElementById("sbtn").addEventListener("click",()=>{
+  if(done)return;
   const u=flatQ.length-answered();
-  if(u>0){
-    document.getElementById("modal-msg").innerHTML=
-      `Siz <b>${u}</b> ta savolga javob bermadingiz.<br>Baribir topshirmoqchimisiz?`;
-  }else{
-    document.getElementById("modal-msg").innerHTML=
-      "Barcha savollarga javob berdingiz.<br>Testni yakunlamoqchimisiz?";
-  }
-  document.getElementById("modal-bg").classList.add("show");
+  document.getElementById("mp").innerHTML=u>0
+    ?`Siz <b>${u}</b> ta savolga javob bermadingiz.<br>Baribir topshirmoqchimisiz?`
+    :"Barcha savollarga javob berdingiz.<br>Testni yakunlamoqchimisiz?";
+  document.getElementById("mbg").classList.add("on");
 });
-document.getElementById("modal-cancel").onclick=()=>{
-  document.getElementById("modal-bg").classList.remove("show");
-  const fi=userAnswers.findIndex(a=>a===null);
+
+document.getElementById("mc").onclick=()=>{
+  document.getElementById("mbg").classList.remove("on");
+  const fi=ans.findIndex(a=>a===null);
   if(fi>=0){
-    const card=document.getElementById(`q-${fi}`);
-    if(card){card.classList.add("unanswered");card.scrollIntoView({behavior:"smooth",block:"center"});}
+    const c=document.getElementById(`q${fi}`);
+    if(c){c.classList.add("bad");c.scrollIntoView({behavior:"smooth",block:"center"});}
   }
 };
-document.getElementById("modal-ok").onclick=()=>{
-  document.getElementById("modal-bg").classList.remove("show");
-  doSubmit();
+document.getElementById("mk").onclick=()=>{
+  document.getElementById("mbg").classList.remove("on");
+  submit();
 };
 
-function doSubmit(){
-  if(submitted)return;
-  submitted=true;clearInterval(timer);
-  const btn=document.getElementById("submit-btn");
+function submit(){
+  if(done)return;done=true;
+  clearInterval(tmrId);
+  const btn=document.getElementById("sbtn");
   btn.disabled=true;btn.textContent="Yuborilmoqda…";
-  const payload={code:CODE,ans:userAnswers,duration_sec:TIME_M*60-secLeft};
-  if(tg&&tg.sendData){
-    try{tg.sendData(JSON.stringify(payload));}
-    catch(e){
-      showErr("Natijani yuborishda xato:\n"+e);
-      submitted=false;btn.disabled=false;btn.textContent="Topshirish";
+
+  const payload={code:CODE, ans, duration_sec:TIME_M*60-secLeft};
+
+  // 1-yo'l (asosiy, ishonchli): natijani to'g'ridan-to'g'ri bot serveriga
+  // HTTP orqali yuboramiz. Telegram.WebApp.initData imzolangan bo'lgani
+  // uchun bu so'rov xavfsiz — soxta foydalanuvchi nomidan yuborib
+  // bo'lmaydi. Bu yo'l tugma turiga (Inline/Keyboard) yoki Telegram
+  // klient versiyasiga bog'liq emas, shuning uchun "qotib qolish" xavfi yo'q.
+  if(API && tg && tg.initData){
+    fetch(`${API}/submit_result`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...payload, init_data:tg.initData}),
+      signal:AbortSignal.timeout(20000)
+    }).then(async r=>{
+      let d=null; try{d=await r.json();}catch(e){}
+      if(r.ok && d && d.ok){ showServerResult(d); }
+      else { showSubmitError(d && d.error, payload); }
+    }).catch(e=>{
+      console.warn("submit fetch:",e);
+      showSubmitError("Internet aloqasi topilmadi", payload);
+    });
+  } else if(tg && tg.sendData){
+    // 2-yo'l (zaxira) — API manzili yo'q bo'lsa, eski usul bilan urinamiz.
+    try{
+      tg.sendData(JSON.stringify(payload));
+      const fallback=setTimeout(()=>showLocalResult(),1500);
+      window._fallback=fallback;
+    }catch(e){
+      console.warn("sendData:",e);
+      showLocalResult();
     }
   }else{
-    alert("Sinov rejimi.\n"+JSON.stringify(payload,null,2));
+    showLocalResult();
   }
 }
 
-function showUI(){
-  document.getElementById("header").style.display="";
-  document.getElementById("progress-bar").style.display="";
-  document.getElementById("submit-bar").style.display="";
-  document.getElementById("header-title").textContent=blocks.map(b=>b.name).join(" • ")||"Test";
+// ── Xato bo'lsa — qayta urinish imkoniyati beramiz, tugma qotib qolmaydi ──
+function showSubmitError(msg, payload){
+  done=false;
+  const btn=document.getElementById("sbtn");
+  btn.disabled=false;btn.textContent="🔁 Qayta urinish";
+  const text="❌ Natijani yuborishda xato: "+(msg||"noma'lum xato")+
+              "\n\nInternet aloqasini tekshirib, 'Topshirish' tugmasini qayta bosing.";
+  if(tg && tg.showAlert) tg.showAlert(text); else alert(text);
 }
-function showErr(msg){
-  document.getElementById("overlay").innerHTML=
-    `<div style="font-size:48px">❌</div>
-     <div class="msg" style="color:#C62828;font-weight:600">${msg}</div>`;
+
+// ── Serverdan kelgan haqiqiy (hisoblangan) natija ────────────────────────
+function showServerResult(d){
+  clearTimeout(window._fallback);
+  const br=d.blocks_res||{}, tc=d.tc||0, tq=d.tq||0, pct=d.pct||0, rank=d.rank||0;
+  const em = pct>=85?"🏆":pct>=70?"🥇":pct>=50?"📚":"💪";
+  document.getElementById("rem").textContent=em;
+  document.getElementById("rpct").textContent=pct+"%";
+  document.getElementById("rsco").textContent=tc+"/"+tq+" to'g'ri javob";
+  document.getElementById("rcom").textContent=rank?`🏆 Reyting: ${rank}-o'rin`:"Natijangiz saqlandi!";
+
+  const rb=document.getElementById("rblks");rb.innerHTML="";
+  Object.entries(br).forEach(([nm,st])=>{
+    const bp = st.total?Math.round(st.correct/st.total*100):0;
+    const col = bp>=80?"#1B5E20":bp>=50?"#f9a825":"#C62828";
+    rb.innerHTML+=`<div class="rb">
+      <div class="rbn">📚 ${esc(nm)}</div>
+      <div class="rbw"><div class="rbb" style="width:${bp}%;background:${col}"></div></div>
+      <div class="rbi"><span>${st.correct}/${st.total} to'g'ri</span><span>${bp}%</span></div>
+    </div>`;
+  });
+  document.getElementById("res").style.display="block";
+  document.getElementById("bar").style.display="none";
+}
+
+// ── Lokal natija (faqat API/initData mavjud bo'lmagan holatlar uchun) ───
+function showLocalResult(){
+  clearTimeout(window._fallback);
+  const stats={};
+  flatQ.forEach(({bi,q},gi)=>{
+    const bn=blocks[bi].name||`Blok ${bi+1}`;
+    if(!stats[bn])stats[bn]={correct:0,total:0};
+    stats[bn].total++;
+    // Lokal natijada togri_harf mavjud emas (xavfsizlik) — faqat taqqoslash
+    // Server tomonida haqiqiy hisoblash bo'ladi
+    if(ans[gi])stats[bn].correct++;  // server tarafida aniqlanadi
+  });
+  const tc=Object.values(stats).reduce((a,b)=>a+b.correct,0);
+  const tq=flatQ.length;
+  // Ball serverda hisoblanadi, biz faqat "nechta tanladingiz" ko'rsatamiz
+  const pct=tq?Math.round(tc/tq*100):0;
+  const em="✅";const cm="Natijangiz serverga yuborildi!";
+
+  document.getElementById("rem").textContent=em;
+  document.getElementById("rpct").textContent=answered()+"/"+tq;
+  document.getElementById("rsco").textContent="Javob berilgan savollar soni";
+  document.getElementById("rcom").textContent=cm;
+
+  const rb=document.getElementById("rblks");rb.innerHTML="";
+  Object.entries(stats).forEach(([nm,st])=>{
+    rb.innerHTML+=`<div class="rb">
+      <div class="rbn">📚 ${esc(nm)}</div>
+      <div class="rbi"><span>${st.total} ta savolga javob berildi</span></div>
+    </div>`;
+  });
+  document.getElementById("res").style.display="block";
+  document.getElementById("bar").style.display="none";
+}
+
+document.getElementById("rcl").addEventListener("click",()=>{
+  if(tg)tg.close();else window.close();
+});
+
+// ── UI ────────────────────────────────────────────────────────────────
+function startUi(){
+  document.getElementById("hdr").style.display="";
+  document.getElementById("prog-bar").style.display="";
+  document.getElementById("bar").style.display="";
+  document.getElementById("hdr-title").textContent=
+    blocks.map(b=>b.name).filter(Boolean).join(" • ")||"Test";
+}
+function setOv(m){
+  const o=document.getElementById("ov");o.style.display="flex";
+  document.getElementById("ov-msg").textContent=m;
+}
+function hideOv(){document.getElementById("ov").style.display="none";}
+function showErr(m){
+  document.getElementById("ov").innerHTML=`
+    <div style="font-size:44px">❌</div>
+    <div id="ov-msg" style="color:var(--red);font-weight:600">${esc(m)}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px">Botga qaytib qaytadan boshlang</div>`;
 }
 </script>
 </body>
